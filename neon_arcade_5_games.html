@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#080b1c">
+<title>NEON ARCADE — 5 Mini Games</title>
+<style>
+:root{--bg:#080b1c;--panel:#111832;--cyan:#42e8ff;--pink:#ff4fc8;--yellow:#ffe66d;--muted:#9ba8ca}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 20% 0%,#1b2450 0,#080b1c 48%,#050713 100%);color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{text-align:center;padding:26px 14px 16px}h1{margin:0;font-size:clamp(28px,7vw,46px);letter-spacing:3px;font-weight:900;background:linear-gradient(90deg,var(--cyan),#fff,var(--pink));-webkit-background-clip:text;color:transparent;text-shadow:0 0 28px #42e8ff33}
+header p{margin:8px 0 0;color:var(--muted);font-size:13px}.wrap{max-width:900px;margin:auto;padding:0 14px 30px}
+.games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{position:relative;overflow:hidden;border:1px solid #ffffff1c;border-radius:20px;padding:16px;text-align:left;min-height:150px;color:#fff;background:linear-gradient(145deg,#1a2850,#10152c);box-shadow:0 10px 28px #0006;cursor:pointer}
+.tile:active{transform:scale(.98)}.tile .emoji{font-size:38px;display:block;margin-bottom:10px;filter:drop-shadow(0 0 12px #42e8ff66)}
+.tile b{font-size:16px;display:block}.tile small{color:#aebadd;display:block;margin-top:5px}.tile:after{content:"";position:absolute;width:110px;height:110px;border-radius:50%;right:-35px;top:-35px;background:#42e8ff18;filter:blur(2px)}
+.tile:nth-child(2):after,.tile:nth-child(5):after{background:#ff4fc822}
+.screen{display:none}.screen.active{display:block}.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 12px}
+button{border:0;border-radius:12px;padding:11px 15px;font-weight:800;color:#071020;background:linear-gradient(90deg,var(--cyan),#8bfff0);cursor:pointer}
+button.secondary{background:#263252;color:#fff;border:1px solid #ffffff22}button:active{transform:scale(.97)}
+h2{font-size:22px;margin:0}.stat{color:var(--yellow);font-weight:800}
+.panel{background:#0e1630;border:1px solid #ffffff20;border-radius:20px;padding:14px;box-shadow:0 12px 35px #0007}
+canvas{display:block;width:100%;max-width:600px;height:auto;aspect-ratio: 3/4;max-height:70vh;margin:auto;border-radius:15px;background:#080d22;touch-action:manipulation}
+.hint{text-align:center;color:#aebadd;font-size:13px;margin:10px 0 0}
+.controls{display:flex;justify-content:center;gap:12px;margin-top:12px}.controls button{min-width:90px}
+.memory{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;max-width:460px;margin:14px auto}
+.card{aspect-ratio:1;border-radius:14px;background:linear-gradient(145deg,#243b70,#131d3b);border:1px solid #6befff55;color:#fff;font-size:clamp(22px,7vw,34px);display:grid;place-items:center;box-shadow:inset 0 0 15px #42e8ff12}
+.card.revealed{background:linear-gradient(145deg,#164b66,#26245c);border-color:#ff4fc8;color:white}
+#grid2048{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:440px;margin:14px auto;background:#263252;padding:9px;border-radius:14px;touch-action:none}
+.cell{aspect-ratio:1;border-radius:9px;background:#111a34;display:grid;place-items:center;font-size:clamp(19px,6vw,28px);font-weight:900;color:#fff}
+.cell[data-v="2"]{background:#28617b}.cell[data-v="4"]{background:#267d88}.cell[data-v="8"]{background:#b05b9b}.cell[data-v="16"]{background:#d66a66}.cell[data-v="32"]{background:#db9a43}.cell[data-v="64"]{background:#e3c34e;color:#18203a}.cell[data-v="128"],.cell[data-v="256"],.cell[data-v="512"],.cell[data-v="1024"],.cell[data-v="2048"]{background:#d9ed78;color:#18203a;font-size:clamp(15px,4.5vw,24px)}
+#reflexBox{height:330px;max-width:520px;margin:14px auto;border-radius:18px;background:linear-gradient(145deg,#222f5a,#111832);display:grid;place-items:center;text-align:center;font-size:22px;font-weight:900;user-select:none;touch-action:manipulation;border:1px solid #ffffff22}
+#reflexBox.ready{background:linear-gradient(145deg,#087f74,#0b514f)}#reflexBox.wait{background:linear-gradient(145deg,#8e315a,#4c1d47)}
+@media(min-width:650px){.games{grid-template-columns:repeat(3,minmax(0,1fr))}.tile{min-height:170px}}
+</style>
+</head>
+<body>
+<header><h1>NEON ARCADE</h1><p>5 MINI GAMES • PLAY ANYWHERE • MADE FOR MOBILE</p></header>
+<div class="wrap">
+<section id="home">
+ <div class="games">
+  <button class="tile" onclick="openGame('runner')"><span class="emoji">🏃‍♂️</span><b>NEON RUNNER</b><small>Dodge the blocks • beat your best</small></button>
+  <button class="tile" onclick="openGame('space')"><span class="emoji">🚀</span><b>SPACE BLASTER</b><small>Blast incoming asteroids</small></button>
+  <button class="tile" onclick="openGame('memory')"><span class="emoji">🧠</span><b>MEMORY FLIP</b><small>Match all the hidden pairs</small></button>
+  <button class="tile" onclick="openGame('2048')"><span class="emoji">🔢</span><b>2048 GLOW</b><small>Merge tiles to reach 2048</small></button>
+  <button class="tile" onclick="openGame('reflex')"><span class="emoji">⚡</span><b>REFLEX RUSH</b><small>Tap when the screen turns green</small></button>
+ </div>
+</section>
+
+<section id="runner" class="screen">
+ <div class="top"><button class="secondary" onclick="goHome()">← MENU</button><h2>🏃 Neon Runner</h2><span class="stat" id="runScore">0</span></div>
+ <div class="panel"><canvas id="runCanvas" width="420" height="560"></canvas><div class="controls"><button class="secondary" onclick="moveRunner(-1)">◀ LEFT</button><button onclick="startRunner()">RESTART</button><button class="secondary" onclick="moveRunner(1)">RIGHT ▶</button></div><p class="hint">Tap left/right side of the game or use buttons to dodge.</p></div>
+</section>
+
+<section id="space" class="screen">
+ <div class="top"><button class="secondary" onclick="goHome()">← MENU</button><h2>🚀 Space Blaster</h2><span class="stat" id="spaceScore">0</span></div>
+ <div class="panel"><canvas id="spaceCanvas" width="420" height="560"></canvas><div class="controls"><button class="secondary" onclick="moveShip(-1)">◀ LEFT</button><button onclick="startSpace()">RESTART</button><button class="secondary" onclick="moveShip(1)">RIGHT ▶</button></div><p class="hint">Move your ship and fire automatically. Tap left/right to steer.</p></div>
+</section>
+
+<section id="memory" class="screen">
+ <div class="top"><button class="secondary" onclick="goHome()">← MENU</button><h2>🧠 Memory Flip</h2><span class="stat" id="moves">Moves: 0</span></div>
+ <div class="panel"><p class="hint">Find all 8 matching pairs.</p><div class="memory" id="memoryGrid"></div><div style="text-align:center"><button onclick="startMemory()">NEW GAME</button></div><p class="hint" id="memoryMsg">Ready?</p></div>
+</section>
+
+<section id="2048" class="screen">
+ <div class="top"><button class="secondary" onclick="goHome()">← MENU</button><h2>🔢 2048 Glow</h2><span class="stat" id="best2048">BEST: 0</span></div>
+ <div class="panel"><p class="hint">Swipe or use arrow buttons to merge equal tiles.</p><div id="grid2048"></div><div class="controls"><button class="secondary" onclick="move2048('left')">◀</button><button class="secondary" onclick="move2048('up')">▲</button><button class="secondary" onclick="move2048('down')">▼</button><button class="secondary" onclick="move2048('right')">▶</button></div><div style="text-align:center;margin-top:12px"><button onclick="start2048()">NEW GAME</button></div><p class="hint" id="msg2048">Reach 2048!</p></div>
+</section>
+
+<section id="reflex" class="screen">
+ <div class="top"><button class="secondary" onclick="goHome()">← MENU</button><h2>⚡ Reflex Rush</h2><span class="stat" id="reflexBest">BEST: —</span></div>
+ <div class="panel"><div id="reflexBox" onclick="reflexTap()">TAP TO START</div><p class="hint" id="reflexMsg">Wait for green, then tap as fast as you can.</p><div style="text-align:center"><button onclick="startReflex()">PLAY AGAIN</button></div></div>
+</section>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+function goHome(){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));$('home').style.display='block';stopLoops()}
+function openGame(id){$('home').style.display='none';document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));$(id).classList.add('active');stopLoops();if(id==='runner')startRunner();if(id==='space')startSpace();if(id==='memory')startMemory();if(id==='2048')start2048();if(id==='reflex')startReflex()}
+let loops=[];function stopLoops(){loops.forEach(clearInterval);loops=[];cancelAnimationFrame(raf);raf=0}
+let raf=0;
+
+// NEON RUNNER
+const rc=$('runCanvas'),rx=rc.getContext('2d');let lane=1,obstacles=[],runAlive=false,runPts=0,runTick=0;
+function moveRunner(d){lane=Math.max(0,Math.min(2,lane+d))}
+function startRunner(){stopLoops();lane=1;obstacles=[];runPts=0;runTick=0;runAlive=true;runFrame()}
+function runFrame(){if(!$('runner').classList.contains('active'))return;rx.clearRect(0,0,420,560);let g=rx.createLinearGradient(0,0,0,560);g.addColorStop(0,'#101a42');g.addColorStop(1,'#080b1c');rx.fillStyle=g;rx.fillRect(0,0,420,560);
+ rx.strokeStyle='#42e8ff44';rx.lineWidth=2;for(let x of [100,210,320]){rx.beginPath();rx.moveTo(x,0);rx.lineTo(x,560);rx.stroke()}
+ for(let y=(runTick*7)%70;y<560;y+=70){rx.fillStyle='#ffffff22';rx.fillRect(0,y,420,2)}
+ if(runTick%42===0)obstacles.push({lane:Math.floor(Math.random()*3),y:-65});
+ obstacles.forEach(o=>o.y+=4.2+runPts/180);obstacles=obstacles.filter(o=>o.y<610);
+ let px=70+lane*110;rx.shadowBlur=22;rx.shadowColor='#42e8ff';rx.fillStyle='#42e8ff';rx.beginPath();rx.moveTo(px,455);rx.lineTo(px-25,505);rx.lineTo(px+25,505);rx.closePath();rx.fill();rx.shadowBlur=0;
+ obstacles.forEach(o=>{let ox=70+o.lane*110;rx.fillStyle='#ff4fc8';rx.shadowBlur=18;rx.shadowColor='#ff4fc8';rx.beginPath();rx.roundRect(ox-27,o.y,54,42,9);rx.fill();rx.shadowBlur=0;if(o.lane===lane&&o.y>420&&o.y<500)runAlive=false});
+ runTick++;runPts=Math.floor(runTick/5);$('runScore').textContent=runPts;
+ if(!runAlive){rx.fillStyle='#0009';rx.fillRect(0,0,420,560);rx.fillStyle='white';rx.textAlign='center';rx.font='bold 30px system-ui';rx.fillText('GAME OVER',210,260);rx.font='18px system-ui';rx.fillText('Score: '+runPts+'  •  Tap RESTART',210,298);return}raf=requestAnimationFrame(runFrame)}
+rc.addEventListener('pointerdown',e=>{let b=rc.getBoundingClientRect();moveRunner(e.clientX<b.left+b.width/2?-1:1)});
+
+// SPACE BLASTER
+const sc=$('spaceCanvas'),sx=sc.getContext('2d');let ship=210,rocks=[],shots=[],spaceAlive=false,spacePts=0,spaceTick=0;
+function moveShip(d){ship=Math.max(25,Math.min(395,ship+d*35))}
+function startSpace(){stopLoops();ship=210;rocks=[];shots=[];spaceAlive=true;spacePts=0;spaceTick=0;spaceFrame()}
+function spaceFrame(){if(!$('space').classList.contains('active'))return;sx.clearRect(0,0,420,560);sx.fillStyle='#080b20';sx.fillRect(0,0,420,560);
+ for(let i=0;i<55;i++){let x=(i*79)%420,y=(i*137+spaceTick*2)%560;sx.fillStyle='#ffffff88';sx.fillRect(x,y,2,2)}
+ if(spaceTick%38===0)rocks.push({x:25+Math.random()*370,y:-25,r:12+Math.random()*12});
+ if(spaceTick%10===0)shots.push({x:ship,y:440});
+ rocks.forEach(r=>r.y+=2.5+spacePts/300);shots.forEach(s=>s.y-=8);
+ shots=shots.filter(s=>s.y>-10);rocks=rocks.filter(r=>r.y<590);
+ sx.shadowBlur=18;sx.shadowColor='#42e8ff';sx.fillStyle='#42e8ff';sx.beginPath();sx.moveTo(ship,430);sx.lineTo(ship-22,470);sx.lineTo(ship+22,470);sx.closePath();sx.fill();sx.shadowBlur=0;
+ sx.fillStyle='#ffe66d';shots.forEach(s=>sx.fillRect(s.x-2,s.y,4,12));
+ rocks.forEach(r=>{sx.fillStyle='#ff4fc8';sx.shadowBlur=14;sx.shadowColor='#ff4fc8';sx.beginPath();sx.arc(r.x,r.y,r.r,0,Math.PI*2);sx.fill();sx.shadowBlur=0});
+ for(let i=rocks.length-1;i>=0;i--){let r=rocks[i];let hit=shots.findIndex(s=>Math.hypot(s.x-r.x,s.y-r.y)<r.r+5);if(hit>=0){rocks.splice(i,1);shots.splice(hit,1);spacePts+=10}else if(Math.hypot(ship-r.x,450-r.y)<r.r+14)spaceAlive=false}
+ spaceTick++;$('spaceScore').textContent=spacePts;
+ if(!spaceAlive){sx.fillStyle='#0009';sx.fillRect(0,0,420,560);sx.fillStyle='white';sx.textAlign='center';sx.font='bold 30px system-ui';sx.fillText('SHIP DOWN!',210,260);sx.font='18px system-ui';sx.fillText('Score: '+spacePts+' • Tap RESTART',210,298);return}raf=requestAnimationFrame(spaceFrame)}
+sc.addEventListener('pointerdown',e=>{let b=sc.getBoundingClientRect();moveShip(e.clientX<b.left+b.width/2?-1:1)});
+
+// MEMORY
+const symbols=['🌙','🚀','💎','🦄','🎮','⚡','👑','🔥'];let deck=[],first=null,lock=false,moves=0,matched=0;
+function startMemory(){deck=[...symbols,...symbols].sort(()=>Math.random()-.5);first=null;lock=false;moves=0;matched=0;renderMemory();$('moves').textContent='Moves: 0';$('memoryMsg').textContent='Find the matching pairs!'}
+function renderMemory(){let g=$('memoryGrid');g.innerHTML='';deck.forEach((s,i)=>{let b=document.createElement('button');b.className='card';b.textContent=s.revealed||s.done?s:'?';if(s.revealed||s.done)b.classList.add('revealed');b.onclick=()=>flip(i);g.appendChild(b)})}
+function flip(i){if(lock||deck[i].done||deck[i].revealed)return;deck[i].revealed=true;renderMemory();if(first===null){first=i;return}moves++;$('moves').textContent='Moves: '+moves;if(deck[first]===deck[i]){}if(deck[first].symbol===deck[i].symbol){deck[first].done=deck[i].done=true;matched++;first=null;renderMemory();if(matched===8)$('memoryMsg').textContent='🏆 You won in '+moves+' moves!'}else{lock=true;let a=first;first=null;setTimeout(()=>{deck[a].revealed=false;deck[i].revealed=false;lock=false;renderMemory()},700)}}
+deck=deck.map(s=>typeof s==='string'?{symbol:s}:s); // normalized below
+// redefine start to create object cards
+const oldStartMemory=startMemory;
+startMemory=function(){deck=[...symbols,...symbols].sort(()=>Math.random()-.5).map(symbol=>({symbol,revealed:false,done:false}));first=null;lock=false;moves=0;matched=0;renderMemory();$('moves').textContent='Moves: 0';$('memoryMsg').textContent='Find the matching pairs!'};
+startMemory();
+
+// 2048
+let board=[],best=0;function start2048(){board=Array(16).fill(0);addTile();addTile();render2048();$('msg2048').textContent='Reach 2048!'}
+function addTile(){let a=board.map((v,i)=>v===0?i:-1).filter(i=>i>=0);if(a.length)board[a[Math.floor(Math.random()*a.length)]]=Math.random()<.9?2:4}
+function render2048(){let g=$('grid2048');g.innerHTML='';board.forEach(v=>{let c=document.createElement('div');c.className='cell';c.dataset.v=v||0;c.textContent=v||'';g.appendChild(c)});$('best2048').textContent='BEST: '+best}
+function move2048(dir){let old=board.join(',');for(let n=0;n<4;n++){let ids=[];for(let k=0;k<4;k++){let i=dir==='left'?n*4+k:dir==='right'?n*4+3-k:dir==='up'?k*4+n:(3-k)*4+n;ids.push(i)}let vals=ids.map(i=>board[i]).filter(v=>v);for(let j=0;j<vals.length-1;j++)if(vals[j]===vals[j+1]){vals[j]*=2;best=Math.max(best,vals[j]);vals.splice(j+1,1)}while(vals.length<4)vals.push(0);ids.forEach((id,j)=>board[id]=vals[j])}if(old!==board.join(',')){addTile();render2048();if(!board.includes(0))$('msg2048').textContent='No empty tiles — try a new game!'}}
+let touchStart=null;$('grid2048').addEventListener('touchstart',e=>{touchStart=[e.touches[0].clientX,e.touches[0].clientY]},{passive:true});$('grid2048').addEventListener('touchend',e=>{if(!touchStart)return;let dx=e.changedTouches[0].clientX-touchStart[0],dy=e.changedTouches[0].clientY-touchStart[1];if(Math.max(Math.abs(dx),Math.abs(dy))>25)move2048(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'));touchStart=null},{passive:true});
+document.addEventListener('keydown',e=>{if($('2048').classList.contains('active')){let m={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'};if(m[e.key])move2048(m[e.key])}});
+
+// REFLEX
+let reflexState='idle',reflexTimer=null,reflexStart=0,reflexBestValue=null;
+function startReflex(){clearTimeout(reflexTimer);reflexState='wait';$('reflexBox').className='wait';$('reflexBox').textContent='WAIT FOR GREEN…';$('reflexMsg').textContent='Don’t tap too early!';reflexTimer=setTimeout(()=>{if(reflexState==='wait'){reflexState='ready';reflexStart=performance.now();$('reflexBox').className='ready';$('reflexBox').textContent='TAP NOW!'}},1200+Math.random()*2600)}
+function reflexTap(){if(reflexState==='idle'){startReflex();return}if(reflexState==='wait'){$('reflexBox').className='wait';$('reflexBox').textContent='TOO EARLY!';$('reflexMsg').textContent='Tap PLAY AGAIN and wait for green.';reflexState='idle';clearTimeout(reflexTimer);return}if(reflexState==='ready'){let t=Math.round(performance.now()-reflexStart);reflexState='idle';$('reflexBox').className='';$('reflexBox').textContent=t+' ms';$('reflexMsg').textContent=t<250?'Lightning fast! ⚡':t<400?'Nice reflexes!':'Good try — can you go faster?';if(reflexBestValue===null||t<reflexBestValue)reflexBestValue=t;$('reflexBest').textContent='BEST: '+reflexBestValue+'ms'}}
+</script>
+</body>
+</html>
